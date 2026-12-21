@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LianAcademy AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:25px 10px}
+.logo{font-size:34px;font-weight:bold;color:#8b9cff}
+header p{color:#aab3cc}
+.card{background:#171f35;padding:20px;border-radius:16px;margin-bottom:18px;border:1px solid #293451}
+h2{font-size:19px;margin-top:0}
+label{display:block;margin:15px 0 7px}
+textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #435071;background:#0e1629;color:white;font-size:15px}
+textarea{min-height:100px;resize:vertical}
+button{border:0;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
+.mainbtn{width:100%;background:#687cff;color:white;margin-top:18px}
+.copybtn{background:#29395d;color:white;margin-top:10px}
+.result{white-space:pre-wrap;line-height:1.6;color:#dce3f7;font-size:14px}
+footer{text-align:center;color:#8994ad;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✦ LianAcademy AI</div>
+<p>Ide Kreatif Menjadi Konten Video</p>
+</header>
+<div class="card">
+<h2>🎬 Buat Konten Video</h2>
+<label>Ide atau judul cerita</label>
+<textarea id="idea" placeholder="Contoh: Kucing lucu menjadi bos besar..."></textarea>
+<label>Platform</label>
+<select id="platform">
+<option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Instagram</option>
+</select>
+<label>Gaya visual</label>
+<select id="style">
+<option>Cinematic realistis</option><option>Animasi 3D</option><option>Anime</option><option>Film kartun</option>
+</select>
+<label>Jumlah adegan</label>
+<select id="scenes">
+<option value="2">2 adegan</option><option value="4" selected>4 adegan</option><option value="6">6 adegan</option>
+</select>
+<button class="mainbtn" onclick="generate()">✨ BUAT KONTEN SEKARANG</button>
+</div>
+<div class="card">
+<h2>📝 Hasil Naskah</h2>
+<div class="result" id="script">Naskah akan muncul di sini.</div>
+<button class="copybtn" onclick="copy('script')">Salin Naskah</button>
+</div>
+<div class="card">
+<h2>🖼️ Prompt Gambar</h2>
+<div class="result" id="image">Prompt gambar akan muncul di sini.</div>
+<button class="copybtn" onclick="copy('image')">Salin Prompt Gambar</button>
+</div>
+<div class="card">
+<h2>🎥 Prompt Video</h2>
+<div class="result" id="video">Prompt video akan muncul di sini.</div>
+<button class="copybtn" onclick="copy('video')">Salin Prompt Video</button>
+</div>
+<footer>LianAcademy AI © 2026<br>Creative Video Generator</footer>
+<script>
+function generate(){
+const idea=document.getElementById("idea").value.trim();
+const platform=document.getElementById("platform").value;
+const style=document.getElementById("style").value;
+const scenes=Number(document.getElementById("scenes").value);
+if(!idea){alert("Silakan masukkan ide cerita terlebih dahulu!");return;}
+let script="",image="",video="";
+for(let i=1;i<=scenes;i++){
+script+=`ADEGAN ${i}\nNarasi: ${idea}. Ini adalah bagian ${i} dari cerita yang menarik. Ikuti kisahnya sampai akhir!\n\n`;
+image+=`ADEGAN ${i}\nCreate a ${style} image based on this story: ${idea}. Scene ${i} of ${scenes}. Consistent characters, cinematic lighting, detailed environment, vertical 9:16, no text, no watermark.\n\n`;
+video+=`ADEGAN ${i}\nCreate an 8-second ${style} video based on: ${idea}. Scene ${i} of ${scenes}. Natural movement, cinematic camera motion, consistent characters and environment, vertical 9:16.\n\n`;
+}
+document.getElementById("script").textContent=`PLATFORM: ${platform}\nIDE: ${idea}\n\n${script}`;
+document.getElementById("image").textContent=image;
+document.getElementById("video").textContent=video;
+document.getElementById("script").scrollIntoView({behavior:"smooth"});
+}
+function copy(id){
+const text=document.getElementById(id).textContent;
+if(!text||text.includes("akan muncul")){alert("Buat konten terlebih dahulu!");return;}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>alert("Berhasil disalin!")).catch(()=>alert("Silakan salin teks secara manual."));}
+else{alert("Silakan salin teks secara manual.");}
+}
+</script>
+</body>
+</html>
