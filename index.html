@@ -4,61 +4,89 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10172b">
 <title>LianAcademy AI</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151f36;--line:#2b3958;--muted:#aab6d1;--accent:#788cff}
+:root{color-scheme:dark;--panel:#151f36;--line:#2b3958;--muted:#aab6d1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c2850 0,#0b1020 48%);color:#f6f7ff;font:15px system-ui,Arial,sans-serif;min-height:100vh;padding:22px 15px}
-main{max-width:760px;margin:auto}.brand{text-align:center;padding:22px 10px 26px}.brand strong{font-size:30px;color:#aab6ff;letter-spacing:.3px}.brand p{color:var(--muted);margin:8px 0}
+main{max-width:760px;margin:auto}.brand{text-align:center;padding:22px 10px 26px}.brand strong{font-size:30px;color:#aab6ff}.brand p{color:var(--muted);margin:8px 0}
 .panel{background:rgba(21,31,54,.96);border:1px solid var(--line);border-radius:18px;padding:19px;margin:14px 0;box-shadow:0 12px 30px #0003}
 h2{font-size:18px;margin:0 0 15px}label{display:block;font-weight:600;margin:14px 0 7px;color:#e1e7fa}
-textarea,select{width:100%;background:#0c1428;color:#fff;border:1px solid #3a496b;border-radius:11px;padding:13px;font:inherit}textarea{min-height:112px;resize:vertical}
+textarea,input,select{width:100%;background:#0c1428;color:#fff;border:1px solid #3a496b;border-radius:11px;padding:13px;font:inherit}textarea{min-height:112px;resize:vertical}
 button{border:0;border-radius:11px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}.primary{width:100%;margin-top:17px;background:linear-gradient(100deg,#697cff,#9a78ff);color:white}.secondary{background:#2a3b61;color:#fff;margin-top:12px}
 .output{white-space:pre-wrap;line-height:1.7;color:#e1e7f8;overflow-wrap:anywhere;font-size:14px;min-height:28px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.status{min-height:22px;color:#bfcaff;font-size:13px;margin-top:10px}
-footer{text-align:center;color:#8994ad;font-size:12px;padding:24px 5px}
-button:focus,textarea:focus,select:focus{outline:2px solid #aab6ff;outline-offset:2px}
+video{width:100%;border-radius:12px;background:#080d19;margin-top:12px}a{color:#b8c2ff}footer{text-align:center;color:#8994ad;font-size:12px;padding:24px 5px}
+button:focus,textarea:focus,select:focus,input:focus{outline:2px solid #aab6ff;outline-offset:2px}
 </style>
 </head>
 <body><main>
-<header class="brand"><strong>✦ LianAcademy AI</strong><p>Ubah ide sederhana menjadi konsep konten video.</p></header>
+<header class="brand"><strong>✦ LianAcademy AI</strong><p>Ubah ide sederhana menjadi video pendek.</p></header>
 <section class="panel">
-<h2>🎬 Mulai dari ide kamu</h2>
-<label for="idea">Ide atau judul cerita</label><textarea id="idea" maxlength="1200" placeholder="Contoh: Kucing kecil yang ternyata bos besar..."></textarea>
+<h2>🎬 Buat video dari idemu</h2>
+<label for="idea">Ide atau judul cerita</label><textarea id="idea" maxlength="1200" placeholder="Contoh: Sepasang kucing bekerja saat suaminya tidur..."></textarea>
 <label for="platform">Platform tujuan</label><select id="platform"><option>TikTok</option><option>YouTube Shorts</option><option>Instagram Reels</option><option>Facebook Reels</option></select>
 <label for="style">Gaya visual</label><select id="style"><option>Cinematic realistis</option><option>Animasi 3D</option><option>Anime</option><option>Film kartun</option></select>
-<label for="count">Jumlah adegan</label><select id="count"><option value="2">2 adegan</option><option value="4" selected>4 adegan</option><option value="6">6 adegan</option></select>
-<button class="primary" id="make">✨ BUAT KONSEP KONTEN</button><div id="status" class="status" role="status" aria-live="polite"></div>
-<p class="muted">Prototipe awal: menghasilkan kerangka naskah dan prompt langsung di browser. Fitur AI online dan pembuatan video otomatis akan disambungkan pada tahap berikutnya.</p>
+<label for="count">Jumlah adegan konsep</label><select id="count"><option value="2">2 adegan</option><option value="4" selected>4 adegan</option><option value="6">6 adegan</option></select>
+<label for="imageUrl">URL gambar adegan pertama (HTTPS publik)</label><input id="imageUrl" type="url" placeholder="https://.../gambar-adegan.jpg">
+<p class="muted">Untuk MVP ini, siapkan satu gambar adegan pertama yang bisa diakses publik. Mesin video akan menggerakkan gambar tersebut menjadi klip vertikal 720p.</p>
+<label for="apiBase">Alamat backend (Cloudflare Worker)</label><input id="apiBase" type="url" placeholder="https://nama-worker.nama-akun.workers.dev">
+<label for="accessCode">Kode akses aplikasi</label><input id="accessCode" type="password" autocomplete="off" placeholder="Kode akses yang disiapkan admin">
+<button class="primary" id="make">✨ BUAT KONSEP & VIDEO</button><div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="muted">Pembuatan video memakai layanan AI eksternal dan dapat menggunakan kredit. Periksa biaya dan saldo akun sebelum produksi.</p>
 </section>
-<section class="panel"><h2>📝 Naskah cerita</h2><div class="output" id="script">Hasil naskah akan muncul di sini.</div><button class="secondary" data-copy="script">Salin naskah</button></section>
+<section class="panel"><h2>📝 Naskah cerita</h2><div class="output" id="script">Naskah akan muncul di sini.</div><button class="secondary" data-copy="script">Salin naskah</button></section>
 <section class="panel"><h2>🖼️ Prompt gambar</h2><div class="output" id="image">Prompt gambar akan muncul di sini.</div><button class="secondary" data-copy="image">Salin prompt gambar</button></section>
-<section class="panel"><h2>🎥 Prompt video</h2><div class="output" id="video">Prompt video akan muncul di sini.</div><button class="secondary" data-copy="video">Salin prompt video</button></section>
-<footer>LianAcademy AI © 2026 · Prototipe awal</footer>
+<section class="panel"><h2>🎥 Prompt video</h2><div class="output" id="videoPrompt">Prompt video akan muncul di sini.</div><button class="secondary" data-copy="videoPrompt">Salin prompt video</button></section>
+<section class="panel"><h2>🎞️ Hasil video AI</h2><div id="videoStatus" class="status">Belum ada video.</div><video id="resultVideo" controls playsinline hidden></video><p id="downloadWrap" hidden><a id="downloadLink" target="_blank" rel="noopener">Buka / unduh video MP4</a></p></section>
+<footer>LianAcademy AI © 2026 · MVP tahap integrasi video</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
-const beats=[
-["Pembuka","Kenalkan tokoh dan tempatnya. Buat penonton penasaran sejak awal."],
-["Konflik","Tampilkan masalah atau kejadian tak terduga yang mengubah keadaan."],
-["Puncak","Tokoh mengambil tindakan. Bangun ketegangan menuju momen utama."],
-["Penutup","Berikan kejutan atau penyelesaian yang jelas, lalu ajak penonton berkomentar."]
-];
-function generate(){
- const idea=el("idea").value.trim();if(!idea){el("status").textContent="Tulis ide cerita dulu, ya.";el("idea").focus();return}
- const n=Number(el("count").value),platform=el("platform").value,style=el("style").value;
- const script=[],images=[],videos=[];
+const beats=[["Pembuka","Perkenalkan tokoh, suasana, dan buat penonton penasaran."],["Konflik","Tampilkan masalah atau kejadian tak terduga."],["Puncak","Bangun ketegangan dan tampilkan tindakan utama tokoh."],["Penutup","Berikan kejutan atau penyelesaian yang memuaskan."]];
+let activeJob=null;
+function makePrompts(){
+ const idea=el("idea").value.trim();if(!idea){el("status").textContent="Tulis ide cerita dulu.";el("idea").focus();return null}
+ const n=Number(el("count").value),style=el("style").value,platform=el("platform").value;
+ const scripts=[],images=[],videos=[];
  for(let i=0;i<n;i++){
-  const [label,action]=beats[Math.min(i,3)];
-  script.push("ADEGAN "+(i+1)+" — "+label+"\n"+action+"\nNarasi: "+idea+". "+action);
-  images.push("ADEGAN "+(i+1)+"\nCreate a "+style+" vertical 9:16 image for this story: "+idea+". "+action+" Maintain exactly the same character identity, clothing, props, color palette and location continuity in every scene. Expressive cinematic composition, detailed environment, professional lighting. No text, no logo, no watermark.");
-  videos.push("ADEGAN "+(i+1)+" — 8 seconds\nCreate an 8-second "+style+" vertical 9:16 video based on: "+idea+". "+action+" Show clear natural movement and cinematic camera motion. Keep character appearance, clothing, props and environment consistent with all other scenes. No subtitles, no text, no watermark.");
+  const [title,beat]=beats[Math.min(i,3)];
+  scripts.push("ADEGAN "+(i+1)+" — "+title+"\n"+beat+"\nIde cerita: "+idea);
+  images.push("SCENE "+(i+1)+": "+style+" vertical 9:16 cinematic still for: "+idea+". "+beat+" Maintain identical character identity, clothing, props, location and color palette in every scene. Detailed environment, expressive acting, cinematic lighting. No text, logo or watermark.");
+  videos.push("SCENE "+(i+1)+", vertical 9:16: "+idea+". "+beat+" Cinematic "+style+" motion, natural character movement, deliberate camera movement, consistent character design and location, clear visual storytelling, no subtitles, no text, no watermark.");
  }
- el("script").textContent="PLATFORM: "+platform+"\nIDE CERITA: "+idea+"\n\n"+script.join("\n\n");
- el("image").textContent=images.join("\n\n");el("video").textContent=videos.join("\n\n");
- el("status").textContent="Konsep selesai dibuat. Periksa hasil di bawah.";
+ el("script").textContent="PLATFORM: "+platform+"\nIDE: "+idea+"\n\n"+scripts.join("\n\n");
+ el("image").textContent=images.join("\n\n");el("videoPrompt").textContent=videos.join("\n\n");
+ return {idea,style,platform};
 }
-async function copyText(id){
- const value=el(id).textContent;if(!value||value.includes("akan muncul")){el("status").textContent="Belum ada hasil untuk disalin.";return}
- try{await navigator.clipboard.writeText(value);el("status").textContent="Teks berhasil disalin."}
- catch(e){el("status").textContent="Izin salin tidak tersedia. Tekan lama teks hasil untuk menyalinnya."}
+async function createVideo(info){
+ const base=el("apiBase").value.trim().replace(/\/$/,""),code=el("accessCode").value.trim(),imageUrl=el("imageUrl").value.trim();
+ if(!base||!code||!imageUrl){el("videoStatus").textContent="Isi alamat backend, kode akses, dan URL gambar adegan pertama.";return}
+ try{new URL(base);const u=new URL(imageUrl);if(u.protocol!=="https:")throw Error("URL gambar wajib HTTPS.");}
+ catch(e){el("videoStatus").textContent=e.message||"Alamat backend atau gambar tidak valid.";return}
+ const prompt="Create a cinematic "+info.style+" vertical 9:16 short video based on this story: "+info.idea+". Show a clear beginning, expressive natural movement, coherent camera motion, consistent visual identity, polished lighting and composition. No subtitles, no text, no logos or watermark.";
+ el("make").disabled=true;el("videoStatus").textContent="Mengirim pekerjaan video ke mesin AI...";
+ try{
+  const response=await fetch(base+"/api/video",{method:"POST",headers:{"Content-Type":"application/json","X-App-Code":code},body:JSON.stringify({prompt,image_url:imageUrl,duration:5})});
+  const data=await response.json();if(!response.ok)throw Error(data.error||"Permintaan video gagal.");
+  activeJob=data.request_id;el("videoStatus").textContent="Video masuk antrean. Sedang diproses...";
+  await pollVideo(base,code,activeJob);
+ }catch(e){el("videoStatus").textContent="Belum berhasil: "+e.message}
+ finally{el("make").disabled=false}
 }
-el("make").addEventListener("click",generate);
+async function pollVideo(base,code,id){
+ for(let i=0;i<90;i++){
+  await new Promise(resolve=>setTimeout(resolve,5000));
+  const response=await fetch(base+"/api/video/status?id="+encodeURIComponent(id),{headers:{"X-App-Code":code}});
+  const data=await response.json();if(!response.ok)throw Error(data.error||"Gagal memeriksa status.");
+  if(data.status==="COMPLETED"&&data.video_url){
+   el("resultVideo").src=data.video_url;el("resultVideo").hidden=false;
+   el("downloadLink").href=data.video_url;el("downloadWrap").hidden=false;
+   el("videoStatus").textContent="Video selesai dibuat! Silakan putar atau unduh.";
+   return;
+  }
+  if(data.status==="FAILED")throw Error(data.error||"Mesin video gagal membuat hasil.");
+  el("videoStatus").textContent="Status: "+data.status+" — mohon tunggu.";
+ }
+ el("videoStatus").textContent="Proses masih berjalan. Muat ulang status nanti; jangan kirim permintaan baru agar tidak terkena biaya ganda.";
+}
+el("make").addEventListener("click",async()=>{const info=makePrompts();if(info)await createVideo(info)});
+async function copyText(id){const value=el(id).textContent;if(!value||value.includes("akan muncul"))return;try{await navigator.clipboard.writeText(value);el("status").textContent="Teks berhasil disalin."}catch{el("status").textContent="Tekan lama teks untuk menyalin."}}
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy)));
 </script></body></html>
