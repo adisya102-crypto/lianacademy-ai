@@ -24,8 +24,8 @@ button:focus,textarea:focus,select:focus,input:focus{outline:2px solid #aab6ff;o
 <label for="platform">Platform tujuan</label><select id="platform"><option>TikTok</option><option>YouTube Shorts</option><option>Instagram Reels</option><option>Facebook Reels</option></select>
 <label for="style">Gaya visual</label><select id="style"><option>Cinematic realistis</option><option>Animasi 3D</option><option>Anime</option><option>Film kartun</option></select>
 <label for="count">Jumlah adegan konsep</label><select id="count"><option value="2">2 adegan</option><option value="4" selected>4 adegan</option><option value="6">6 adegan</option></select>
-<label for="imageUrl">URL gambar adegan pertama (HTTPS publik)</label><input id="imageUrl" type="url" placeholder="https://.../gambar-adegan.jpg">
-<p class="muted">Untuk MVP ini, siapkan satu gambar adegan pertama yang bisa diakses publik. Mesin video akan menggerakkan gambar tersebut menjadi klip vertikal 720p.</p>
+<p class="muted">Gambar adegan pertama akan dibuat otomatis dari ide dan gaya visual. Setelah itu, gambar dipakai sebagai bahan video.</p>
+<div id="imagePreviewWrap" hidden><img id="imagePreview" alt="Gambar adegan pertama" style="width:100%;border-radius:12px;margin-top:10px"><p class="muted" id="imageCaption"></p></div>
 <label for="apiBase">Alamat backend (Cloudflare Worker)</label><input id="apiBase" type="url" placeholder="https://nama-worker.nama-akun.workers.dev">
 <label for="accessCode">Kode akses aplikasi</label><input id="accessCode" type="password" autocomplete="off" placeholder="Kode akses yang disiapkan admin">
 <button class="primary" id="make">✨ BUAT KONSEP & VIDEO</button><div id="status" class="status" role="status" aria-live="polite"></div>
@@ -35,10 +35,10 @@ button:focus,textarea:focus,select:focus,input:focus{outline:2px solid #aab6ff;o
 <section class="panel"><h2>🖼️ Prompt gambar</h2><div class="output" id="image">Prompt gambar akan muncul di sini.</div><button class="secondary" data-copy="image">Salin prompt gambar</button></section>
 <section class="panel"><h2>🎥 Prompt video</h2><div class="output" id="videoPrompt">Prompt video akan muncul di sini.</div><button class="secondary" data-copy="videoPrompt">Salin prompt video</button></section>
 <section class="panel"><h2>🎞️ Hasil video AI</h2><div id="videoStatus" class="status">Belum ada video.</div><video id="resultVideo" controls playsinline hidden></video><p id="downloadWrap" hidden><a id="downloadLink" target="_blank" rel="noopener">Buka / unduh video MP4</a></p></section>
-<footer>LianAcademy AI © 2026 · MVP tahap integrasi video</footer>
+<footer>LianAcademy AI © 2026 · MVP tahap gambar otomatis + video</footer>
 </main>
 <script>
-const el=id=>document.getElementById(id);
+const el=id=>document.getElementById(id);\nlet generatedImageUrl="";
 const beats=[["Pembuka","Perkenalkan tokoh, suasana, dan buat penonton penasaran."],["Konflik","Tampilkan masalah atau kejadian tak terduga."],["Puncak","Bangun ketegangan dan tampilkan tindakan utama tokoh."],["Penutup","Berikan kejutan atau penyelesaian yang memuaskan."]];
 let activeJob=null;
 function makePrompts(){
@@ -55,20 +55,33 @@ function makePrompts(){
  el("image").textContent=images.join("\n\n");el("videoPrompt").textContent=videos.join("\n\n");
  return {idea,style,platform};
 }
+async function generateImage(info){
+ const base=el("apiBase").value.trim().replace(/\/$/,""),code=el("accessCode").value.trim();
+ if(!base||!code)throw Error("Isi alamat backend dan kode akses.");
+ const firstPrompt=el("image").textContent.split("\\n\\n")[0];
+ const prompt=firstPrompt+" Professional composition, portrait 9:16 aspect ratio.";
+ el("videoStatus").textContent="Membuat gambar adegan pertama otomatis...";
+ const response=await fetch(base+"/api/image",{method:"POST",headers:{"Content-Type":"application/json","X-App-Code":code},body:JSON.stringify({prompt})});
+ const data=await response.json();if(!response.ok)throw Error(data.error||"Permintaan gambar gagal.");
+ for(let i=0;i<90;i++){
+  await new Promise(resolve=>setTimeout(resolve,4000));
+  const check=await fetch(base+"/api/image/status?id="+encodeURIComponent(data.request_id),{headers:{"X-App-Code":code}});
+  const status=await check.json();if(!check.ok)throw Error(status.error||"Gagal memeriksa gambar.");
+  if(status.status==="COMPLETED"&&status.image_url){generatedImageUrl=status.image_url;el("imagePreview").src=generatedImageUrl;el("imagePreviewWrap").hidden=false;el("imageCaption").textContent="Gambar adegan pertama berhasil dibuat.";return true;}
+  if(status.status==="FAILED")throw Error(status.error||"Mesin gambar gagal.");
+  el("videoStatus").textContent="Membuat gambar... "+status.status;
+ }
+ throw Error("Pembuatan gambar masih berjalan. Coba periksa lagi nanti.");
+}
 async function createVideo(info){
- const base=el("apiBase").value.trim().replace(/\/$/,""),code=el("accessCode").value.trim(),imageUrl=el("imageUrl").value.trim();
- if(!base||!code||!imageUrl){el("videoStatus").textContent="Isi alamat backend, kode akses, dan URL gambar adegan pertama.";return}
- try{new URL(base);const u=new URL(imageUrl);if(u.protocol!=="https:")throw Error("URL gambar wajib HTTPS.");}
- catch(e){el("videoStatus").textContent=e.message||"Alamat backend atau gambar tidak valid.";return}
+ const base=el("apiBase").value.trim().replace(/\/$/,""),code=el("accessCode").value.trim(),imageUrl=generatedImageUrl;
+ if(!base||!code||!imageUrl)throw Error("Gambar otomatis belum tersedia.");
  const prompt="Create a cinematic "+info.style+" vertical 9:16 short video based on this story: "+info.idea+". Show a clear beginning, expressive natural movement, coherent camera motion, consistent visual identity, polished lighting and composition. No subtitles, no text, no logos or watermark.";
- el("make").disabled=true;el("videoStatus").textContent="Mengirim pekerjaan video ke mesin AI...";
- try{
-  const response=await fetch(base+"/api/video",{method:"POST",headers:{"Content-Type":"application/json","X-App-Code":code},body:JSON.stringify({prompt,image_url:imageUrl,duration:5})});
-  const data=await response.json();if(!response.ok)throw Error(data.error||"Permintaan video gagal.");
-  activeJob=data.request_id;el("videoStatus").textContent="Video masuk antrean. Sedang diproses...";
-  await pollVideo(base,code,activeJob);
- }catch(e){el("videoStatus").textContent="Belum berhasil: "+e.message}
- finally{el("make").disabled=false}
+ el("videoStatus").textContent="Mengirim pekerjaan video ke mesin AI...";
+ const response=await fetch(base+"/api/video",{method:"POST",headers:{"Content-Type":"application/json","X-App-Code":code},body:JSON.stringify({prompt,image_url:imageUrl,duration:5})});
+ const data=await response.json();if(!response.ok)throw Error(data.error||"Permintaan video gagal.");
+ activeJob=data.request_id;el("videoStatus").textContent="Video masuk antrean. Sedang diproses...";
+ await pollVideo(base,code,activeJob);
 }
 async function pollVideo(base,code,id){
  for(let i=0;i<90;i++){
@@ -86,7 +99,13 @@ async function pollVideo(base,code,id){
  }
  el("videoStatus").textContent="Proses masih berjalan. Muat ulang status nanti; jangan kirim permintaan baru agar tidak terkena biaya ganda.";
 }
-el("make").addEventListener("click",async()=>{const info=makePrompts();if(info)await createVideo(info)});
+el("make").addEventListener("click",async()=>{
+ const info=makePrompts();if(!info)return;
+ el("make").disabled=true;generatedImageUrl="";el("imagePreviewWrap").hidden=true;
+ try{if(await generateImage(info))await createVideo(info)}
+ catch(e){el("videoStatus").textContent="Belum berhasil: "+e.message}
+ finally{el("make").disabled=false}
+});
 async function copyText(id){const value=el(id).textContent;if(!value||value.includes("akan muncul"))return;try{await navigator.clipboard.writeText(value);el("status").textContent="Teks berhasil disalin."}catch{el("status").textContent="Tekan lama teks untuk menyalin."}}
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy)));
 </script></body></html>
