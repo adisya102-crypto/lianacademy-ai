@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10172b">
+<title>LianAcademy AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151f36;--line:#2b3958;--muted:#aab6d1;--accent:#788cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c2850 0,#0b1020 48%);color:#f6f7ff;font:15px system-ui,Arial,sans-serif;min-height:100vh;padding:22px 15px}
+main{max-width:760px;margin:auto}.brand{text-align:center;padding:22px 10px 26px}.brand strong{font-size:30px;color:#aab6ff;letter-spacing:.3px}.brand p{color:var(--muted);margin:8px 0}
+.panel{background:rgba(21,31,54,.96);border:1px solid var(--line);border-radius:18px;padding:19px;margin:14px 0;box-shadow:0 12px 30px #0003}
+h2{font-size:18px;margin:0 0 15px}label{display:block;font-weight:600;margin:14px 0 7px;color:#e1e7fa}
+textarea,select{width:100%;background:#0c1428;color:#fff;border:1px solid #3a496b;border-radius:11px;padding:13px;font:inherit}textarea{min-height:112px;resize:vertical}
+button{border:0;border-radius:11px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}.primary{width:100%;margin-top:17px;background:linear-gradient(100deg,#697cff,#9a78ff);color:white}.secondary{background:#2a3b61;color:#fff;margin-top:12px}
+.output{white-space:pre-wrap;line-height:1.7;color:#e1e7f8;overflow-wrap:anywhere;font-size:14px;min-height:28px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.status{min-height:22px;color:#bfcaff;font-size:13px;margin-top:10px}
+footer{text-align:center;color:#8994ad;font-size:12px;padding:24px 5px}
+button:focus,textarea:focus,select:focus{outline:2px solid #aab6ff;outline-offset:2px}
+</style>
+</head>
+<body><main>
+<header class="brand"><strong>✦ LianAcademy AI</strong><p>Ubah ide sederhana menjadi konsep konten video.</p></header>
+<section class="panel">
+<h2>🎬 Mulai dari ide kamu</h2>
+<label for="idea">Ide atau judul cerita</label><textarea id="idea" maxlength="1200" placeholder="Contoh: Kucing kecil yang ternyata bos besar..."></textarea>
+<label for="platform">Platform tujuan</label><select id="platform"><option>TikTok</option><option>YouTube Shorts</option><option>Instagram Reels</option><option>Facebook Reels</option></select>
+<label for="style">Gaya visual</label><select id="style"><option>Cinematic realistis</option><option>Animasi 3D</option><option>Anime</option><option>Film kartun</option></select>
+<label for="count">Jumlah adegan</label><select id="count"><option value="2">2 adegan</option><option value="4" selected>4 adegan</option><option value="6">6 adegan</option></select>
+<button class="primary" id="make">✨ BUAT KONSEP KONTEN</button><div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="muted">Prototipe awal: menghasilkan kerangka naskah dan prompt langsung di browser. Fitur AI online dan pembuatan video otomatis akan disambungkan pada tahap berikutnya.</p>
+</section>
+<section class="panel"><h2>📝 Naskah cerita</h2><div class="output" id="script">Hasil naskah akan muncul di sini.</div><button class="secondary" data-copy="script">Salin naskah</button></section>
+<section class="panel"><h2>🖼️ Prompt gambar</h2><div class="output" id="image">Prompt gambar akan muncul di sini.</div><button class="secondary" data-copy="image">Salin prompt gambar</button></section>
+<section class="panel"><h2>🎥 Prompt video</h2><div class="output" id="video">Prompt video akan muncul di sini.</div><button class="secondary" data-copy="video">Salin prompt video</button></section>
+<footer>LianAcademy AI © 2026 · Prototipe awal</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const beats=[
+["Pembuka","Kenalkan tokoh dan tempatnya. Buat penonton penasaran sejak awal."],
+["Konflik","Tampilkan masalah atau kejadian tak terduga yang mengubah keadaan."],
+["Puncak","Tokoh mengambil tindakan. Bangun ketegangan menuju momen utama."],
+["Penutup","Berikan kejutan atau penyelesaian yang jelas, lalu ajak penonton berkomentar."]
+];
+function generate(){
+ const idea=el("idea").value.trim();if(!idea){el("status").textContent="Tulis ide cerita dulu, ya.";el("idea").focus();return}
+ const n=Number(el("count").value),platform=el("platform").value,style=el("style").value;
+ const script=[],images=[],videos=[];
+ for(let i=0;i<n;i++){
+  const [label,action]=beats[Math.min(i,3)];
+  script.push("ADEGAN "+(i+1)+" — "+label+"\n"+action+"\nNarasi: "+idea+". "+action);
+  images.push("ADEGAN "+(i+1)+"\nCreate a "+style+" vertical 9:16 image for this story: "+idea+". "+action+" Maintain exactly the same character identity, clothing, props, color palette and location continuity in every scene. Expressive cinematic composition, detailed environment, professional lighting. No text, no logo, no watermark.");
+  videos.push("ADEGAN "+(i+1)+" — 8 seconds\nCreate an 8-second "+style+" vertical 9:16 video based on: "+idea+". "+action+" Show clear natural movement and cinematic camera motion. Keep character appearance, clothing, props and environment consistent with all other scenes. No subtitles, no text, no watermark.");
+ }
+ el("script").textContent="PLATFORM: "+platform+"\nIDE CERITA: "+idea+"\n\n"+script.join("\n\n");
+ el("image").textContent=images.join("\n\n");el("video").textContent=videos.join("\n\n");
+ el("status").textContent="Konsep selesai dibuat. Periksa hasil di bawah.";
+}
+async function copyText(id){
+ const value=el(id).textContent;if(!value||value.includes("akan muncul")){el("status").textContent="Belum ada hasil untuk disalin.";return}
+ try{await navigator.clipboard.writeText(value);el("status").textContent="Teks berhasil disalin."}
+ catch(e){el("status").textContent="Izin salin tidak tersedia. Tekan lama teks hasil untuk menyalinnya."}
+}
+el("make").addEventListener("click",generate);
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy)));
+</script></body></html>
