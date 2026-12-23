@@ -37,7 +37,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           if not gradle.exists():
               raise SystemExit("Android app/build.gradle not found")
-          source = gradle.read_text().replace("\\\\n", "\\n")
+          source = gradle.read_text().replace("\\n", "\n")
           lines = source.splitlines()
           found = False
           for i, line in enumerate(lines):
@@ -47,7 +47,7 @@ jobs:
                   break
           if not found:
               raise SystemExit("Could not safely set Android applicationId")
-          gradle.write_text("\\n".join(lines) + "\\n")
+          gradle.write_text("\n".join(lines) + "\n")
           strings = Path("android/app/src/main/res/values/strings.xml")
           if strings.exists():
               xml = strings.read_text()
