@@ -1,9 +1,9 @@
 import * as maplibregl from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-csp-worker.js?url';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Use MapLibre's standalone CSP worker file. This avoids relying on an
-// inline/blob worker, which can fail to start in some Android WebView builds.
+// MapLibre GL JS v6 menggunakan worker ESM. Worker dibundel Vite sebagai
+// aset mandiri agar URL-nya benar saat aplikasi dijalankan di Android WebView.
 maplibregl.setWorkerUrl(workerUrl);
 
 const status = document.getElementById('map-status');
