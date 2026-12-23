@@ -1,11 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-csp-worker.js?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Vite memindahkan worker MapLibre ke aset hasil build. Tetapkan URL-nya
-// sebelum membuat instance peta agar Android WebView tidak mencari worker di lokasi yang salah.
+// Use MapLibre's standalone CSP worker file. This avoids relying on an
+// inline/blob worker, which can fail to start in some Android WebView builds.
 maplibregl.setWorkerUrl(workerUrl);
-
 
 const status = document.getElementById('map-status');
 const showStatus = (message: string) => {
@@ -54,7 +53,6 @@ map.on('error', (event) => {
   showStatus('Peta mengalami kendala: ' + message + source + '. Periksa koneksi internet.');
 });
 
-// Android WebView can report its first layout before the view has its final size.
 const resizeMap = () => {
   window.requestAnimationFrame(() => map.resize());
 };
