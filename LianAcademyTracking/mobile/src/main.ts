@@ -1,9 +1,9 @@
-import maplibregl, { setWorkerUrl } from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import { setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Vite must bundle MapLibre's worker explicitly. Without this, some WebViews
-// can show controls but leave the map canvas blank.
+// Bundle MapLibre's worker locally so it can run inside Android WebView.
 setWorkerUrl(workerUrl);
 
 const map = new maplibregl.Map({
