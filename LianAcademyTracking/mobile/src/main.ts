@@ -2,8 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// MapLibre GL JS v6 menggunakan worker ESM. Worker dibundel Vite sebagai
-// aset mandiri agar URL-nya benar saat aplikasi dijalankan di Android WebView.
+// Bundle worker locally so Android WebView does not need to load it from a CDN.
 maplibregl.setWorkerUrl(workerUrl);
 
 const status = document.getElementById('map-status');
@@ -16,13 +15,39 @@ const hideStatus = () => {
   if (status) status.style.display = 'none';
 };
 
-showStatus('Menghubungkan ke server peta…');
+showStatus('Menghubungkan ke peta dunia…');
+
+// Use a minimal MapLibre style with a standard raster tile source.
+// This avoids parsing the remote OpenFreeMap/MapTiler "openmaptiles" vector
+// source while we validate map rendering in Android WebView.
+const rasterStyle: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    'osm-raster': {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '© OpenStreetMap contributors'
+    }
+  },
+  layers: [
+    {
+      id: 'osm-raster-layer',
+      type: 'raster',
+      source: 'osm-raster',
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
 
 const map = new maplibregl.Map({
   container: 'map',
-  style: 'https://tiles.openfreemap.org/styles/bright',
+  style: rasterStyle,
   center: [118, -2],
   zoom: 2,
+  minZoom: 1,
+  maxZoom: 19,
   attributionControl: true,
   failIfMajorPerformanceCaveat: false,
   renderWorldCopies: true,
@@ -37,7 +62,7 @@ let lastMapError = '';
 
 map.on('load', () => {
   styleLoaded = true;
-  showStatus('Gaya peta berhasil dimuat. Memuat gambar peta…');
+  showStatus('Peta dasar berhasil dimuat. Memuat gambar peta…');
   map.resize();
 });
 
