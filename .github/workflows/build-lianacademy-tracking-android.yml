@@ -37,7 +37,8 @@ jobs:
           gradle = Path("android/app/build.gradle")
           if not gradle.exists():
               raise SystemExit("Android app/build.gradle not found")
-          lines = gradle.read_text().splitlines()
+          source = gradle.read_text().replace("\\\\n", "\\n")
+          lines = source.splitlines()
           found = False
           for i, line in enumerate(lines):
               if line.strip().startswith("applicationId "):
