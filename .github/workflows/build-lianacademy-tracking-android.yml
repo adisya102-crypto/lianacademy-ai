@@ -30,6 +30,28 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Force and verify separate Android test identity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          gradle = Path("android/app/build.gradle")
+          if not gradle.exists():
+              raise SystemExit("Android app/build.gradle not found")
+          source = gradle.read_text()
+          source, count = re.subn(r'(?m)^\\s*applicationId\\s+["\\'][^"\\']+["\\']', '        applicationId "com.lianacademy.tracking.test"', source, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely set Android applicationId")
+          gradle.write_text(source)
+          strings = Path("android/app/src/main/res/values/strings.xml")
+          if strings.exists():
+              xml = strings.read_text()
+              xml, _ = re.subn(r'(<string name="app_name">).*?(</string>)', r'\\1Lian Academy Tracking Test\\2', xml, count=1)
+              strings.write_text(xml)
+          print("Verified applicationId: com.lianacademy.tracking.test")
+          print("Verified app label: Lian Academy Tracking Test")
+          PY
+          grep -n 'applicationId "com.lianacademy.tracking.test"' android/app/build.gradle
       - name: Build debug APK
         working-directory: LianAcademyTracking/mobile/android
         run: |
@@ -38,7 +60,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LianAcademyTracking-Android-debug
+          name: LianAcademyTracking-TEST-Android-debug
           path: LianAcademyTracking/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
