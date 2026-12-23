@@ -1,5 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+
+// Vite memindahkan worker MapLibre ke aset hasil build. Tetapkan URL-nya
+// sebelum membuat instance peta agar Android WebView tidak mencari worker di lokasi yang salah.
+maplibregl.setWorkerUrl(workerUrl);
 
 
 const status = document.getElementById('map-status');
