@@ -34,22 +34,28 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           gradle = Path("android/app/build.gradle")
           if not gradle.exists():
               raise SystemExit("Android app/build.gradle not found")
-          source = gradle.read_text()
-          source, count = re.subn(r'(?m)^\\s*applicationId\\s+["\\'][^"\\']+["\\']', '        applicationId "com.lianacademy.tracking.test"', source, count=1)
-          if count != 1:
+          lines = gradle.read_text().splitlines()
+          found = False
+          for i, line in enumerate(lines):
+              if line.strip().startswith("applicationId "):
+                  lines[i] = '        applicationId "com.lianacademy.tracking.test"'
+                  found = True
+                  break
+          if not found:
               raise SystemExit("Could not safely set Android applicationId")
-          gradle.write_text(source)
+          gradle.write_text("\\n".join(lines) + "\\n")
           strings = Path("android/app/src/main/res/values/strings.xml")
           if strings.exists():
               xml = strings.read_text()
-              xml, _ = re.subn(r'(<string name="app_name">).*?(</string>)', r'\\1Lian Academy Tracking Test\\2', xml, count=1)
-              strings.write_text(xml)
+              marker = '<string name="app_name">'
+              if marker in xml:
+                  before, rest = xml.split(marker, 1)
+                  _, after = rest.split("</string>", 1)
+                  strings.write_text(before + marker + "Lian Academy Tracking Test</string>" + after)
           print("Verified applicationId: com.lianacademy.tracking.test")
-          print("Verified app label: Lian Academy Tracking Test")
           PY
           grep -n 'applicationId "com.lianacademy.tracking.test"' android/app/build.gradle
       - name: Build debug APK
