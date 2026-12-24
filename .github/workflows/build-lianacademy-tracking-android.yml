@@ -68,7 +68,7 @@ jobs:
           """
           if "buildTypes {" not in source:
               raise SystemExit("Gradle buildTypes block not found; refusing unsafe edit")
-          source = source.replace("    buildTypes {", signing + "    buildTypes {\\n        debug {\\n            signingConfig signingConfigs.testStable\\n        }", 1)
+          source = source.replace("    buildTypes {", signing + "    buildTypes {\n        debug {\n            signingConfig signingConfigs.testStable\n        }", 1)
           gradle.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           if strings.exists():
