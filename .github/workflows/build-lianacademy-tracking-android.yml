@@ -47,9 +47,16 @@ jobs:
           keystore.write_bytes(base64.b64decode(os.environ["ANDROID_TEST_KEYSTORE_BASE64"], validate=True))
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text().replace("\\n", "\n")
-          source, count = re.subn(r'(?m)^\\s*applicationId\\s+["\\'][^"\\']+["\\']', '        applicationId "com.lianacademy.tracking.test2"', source, count=1)
-          if count != 1:
+          lines = source.splitlines()
+          found = False
+          for i, line in enumerate(lines):
+              if line.strip().startswith("applicationId "):
+                  lines[i] = '        applicationId "com.lianacademy.tracking.test2"'
+                  found = True
+                  break
+          if not found:
               raise SystemExit("Could not safely set Android applicationId")
+          source = "\\n".join(lines) + "\\n"
           signing = """    signingConfigs {
                   debug {
                       storeFile file(System.getenv("ANDROID_TEST_KEYSTORE_PATH"))
