@@ -17,9 +17,9 @@ const hideStatus = () => {
 
 showStatus('Menghubungkan ke peta dunia…');
 
-// Use a minimal MapLibre style with a standard raster tile source.
-// This avoids parsing the remote OpenFreeMap/MapTiler "openmaptiles" vector
-// source while we validate map rendering in Android WebView.
+// DEMO BASEMAP ONLY. This is not an official nautical chart (ENC).
+// OSM raster tiles are limited to zoom level 19; maxzoom prevents requests
+// for unavailable z20 tiles and lets MapLibre overzoom the z19 tiles.
 const rasterStyle: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
@@ -27,6 +27,7 @@ const rasterStyle: maplibregl.StyleSpecification = {
       type: 'raster',
       tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       tileSize: 256,
+      maxzoom: 19,
       attribution: '© OpenStreetMap contributors'
     }
   },
