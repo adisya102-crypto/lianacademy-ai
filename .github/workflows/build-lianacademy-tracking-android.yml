@@ -56,9 +56,9 @@ jobs:
                   break
           if not found:
               raise SystemExit("Could not safely set Android applicationId")
-          source = "\\n".join(lines) + "\\n"
+          source = "\n".join(lines) + "\n"
           signing = """    signingConfigs {
-                  debug {
+                  testStable {
                       storeFile file(System.getenv("ANDROID_TEST_KEYSTORE_PATH"))
                       storePassword System.getenv("ANDROID_TEST_KEYSTORE_PASSWORD")
                       keyAlias System.getenv("ANDROID_TEST_KEY_ALIAS")
@@ -68,7 +68,7 @@ jobs:
           """
           if "buildTypes {" not in source:
               raise SystemExit("Gradle buildTypes block not found; refusing unsafe edit")
-          source = source.replace("    buildTypes {", signing + "    buildTypes {", 1)
+          source = source.replace("    buildTypes {", signing + "    buildTypes {\\n        debug {\\n            signingConfig signingConfigs.testStable\\n        }", 1)
           gradle.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           if strings.exists():
